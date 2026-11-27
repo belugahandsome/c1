@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trò Chơi: Ô Cửa Bí Mật - GDKT &amp; PL 12 (Bài 5)</title>
+  <style>
+    /* ==========================================================================
+       1. THIẾT LẬP BIẾN MÀU SẮC, CỠ CHỮ LỚN CHUẨN TRÌNH CHIẾU THPT (100% THUẦN CSS)
+       ========================================================================== */
+    :root {
+      --base-size: 19px;
+      --door-num-size: 112px;
+      --title-size: clamp(34px, 4.4vw, 54px);
+      --sky-top: #4fc3f7;
+      --sky-mid: #90caf9;
+      --sky-bot: #d4f1ff;
+      --grass-top: #66bb6a;
+      --grass-bot: #43a047;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Chế độ Cỡ Cực Đại (+20%) khi trình chiếu máy chiếu lớn */
+    html.ultra-font {
+      --base-size: 22.5px;
+      --door-num-size: 132px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--base-size);
+      line-height: 1.55;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bot) 80%, var(--grass-top) 80%, var(--grass-bot) 100%);
+      position: relative;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* ==========================================================================
+       2. HỌA TIẾT TRANG TRÍ NỀN (MẶT TRỜI, CẦU VỒNG, MÂY, BÓNG BAY, CÂY XANH)
+       ========================================================================== */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .sun-svg {
+      position: absolute;
+      top: -22px;
+      left: -22px;
+      width: 150px;
+      height: 150px;
+      animation: spinSlow 32s linear infinite;
+    }
+
+    .rainbow-svg {
+      position: absolute;
+      left: 50%;
+      top: 90px;
+      transform: translateX(-50%);
+      width: 960px;
+      max-width: 135vw;
+      opacity: 0.36;
+    }
+
+    .cloud-1 {
+      position: absolute;
+      top: 34px;
+      right: 36px;
+      width: 210px;
+      opacity: 0.92;
+      animation: floatCloud 10s ease-in-out infinite;
+    }
+
+    .cloud-2 {
+      position: absolute;
+      top: 110px;
+      left: 8%;
+      width: 170px;
+      opacity: 0.85;
+      animation: floatCloud 13s ease-in-out 2s infinite;
+    }
+
+    .balloon-svg {
+      position: absolute;
+      left: 18px;
+      top: 48%;
+      transform: translateY(-50%);
+      width: 115px;
+      height: 200px;
+      animation: floatBalloon 5.5s ease-in-out infinite;
+    }
+
+    .tree-svg {
+      position: absolute;
+      bottom: 8px;
+      left: 20px;
+      width: 105px;
+      height: 120px;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(22px); }
+    }
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(-50%) rotate(-2deg); }
+      50% { transform: translateY(calc(-50% - 14px)) rotate(3deg); }
+    }
+
+    /* ==========================================================================
+       3. BỐ CỤC CHÍNH & TIÊU ĐỀ 3D
+       ========================================================================== */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-header-title {
+      text-align: center;
+      margin: 6px 0 14px;
+    }
+
+    .title-3d {
+      font-size: var(--title-size);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #e11d48;
+      -webkit-text-stroke: 8px #ffffff;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 0 #be123c, 0 12px 24px rgba(0, 0, 0, 0.25);
+      letter-spacing: 1.5px;
+      line-height: 1.15;
+    }
+
+    .subtitle-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0c4a6e;
+      font-weight: 800;
+      font-size: 0.95em;
+      padding: 7px 22px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ==========================================================================
+       4. THANH THÔNG TIN HỌC SINH, ĐIỂM SỐ & ĐIỀU KHIỂN
+       ========================================================================== */
+    .student-bar {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .student-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .input-group-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
+      padding: 8px 14px;
+    }
+
+    .input-box label {
+      font-weight: 800;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+
+    .input-box input {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+
+    #inp-name {
+      width: 230px;
+    }
+
+    #inp-class {
+      width: 110px;
+      text-transform: uppercase;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+
+    .stat-doors {
+      background: #fffbeb;
+      border: 2px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .stat-score {
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .stat-number {
+      font-size: 1.25em;
+      font-weight: 900;
+    }
+
+    .scale10-tag {
+      background: #059669;
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      margin-left: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-font {
+      background: #e0e7ff;
+      color: #1e1b4b;
+      border: 2px solid #a5b4fc;
+    }
+
+    .btn-font.active {
+      background: #4338ca;
+      color: #ffffff;
+      border-color: #312e81;
+    }
+
+    .btn-cert {
+      background: linear-gradient(135deg, #f43f5e, #f97316);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-reset {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+    }
+
+    .student-bar-sub {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9em;
+      color: #334155;
+    }
+
+    /* ==========================================================================
+       5. LƯỚI 4 Ô CỬA BÍ MẬT 2x2 GIỐNG HÌNH MINH HỌA (1 - 3 TRÊN, 2 - 4 DƯỚI)
+       ========================================================================== */
+    .doors-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .secret-banner {
+      width: 100%;
+      max-width: 1020px;
+      background: linear-gradient(90deg, #fef9c3, #ffffff, #e0f2fe);
+      border: 4px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+      display: none;
+    }
+
+    .secret-banner.show {
+      display: block;
+    }
+
+    .doors-grid {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .door-card {
+      position: relative;
+      height: 245px;
+      border-radius: 18px;
+      padding: 13px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .door-card:hover {
+      transform: translateY(-7px) scale(1.02);
+    }
+
+    .door-card:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .door-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px 46px 12px 16px;
+      text-align: center;
+    }
+
+    /* Tay nắm cửa vàng đồng bên phải giống hệt hình mẫu */
+    .door-knob {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fef9c3 0%, #facc15 48%, #b45309 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Màu 4 cánh cửa chuẩn hình mẫu */
+    .door-1 {
+      background: linear-gradient(145deg, #fef08a, #fde047, #eab308);
+      box-shadow: 0 11px 0 #ca8a04, 0 18px 28px rgba(0, 0, 0, 0.2);
+    }
+    .door-1 .door-inner {
+      background: linear-gradient(180deg, #fef08a, #fde047);
+      border: 3px solid rgba(255, 255, 255, 0.78);
+    }
+
+    .door-3 {
+      background: linear-gradient(145deg, #60a5fa, #3b82f6, #2563eb);
+      box-shadow: 0 11px 0 #1d4ed8, 0 18px 28px rgba(0, 0, 0, 0.2);
+    }
+    .door-3 .door-inner {
+      background: linear-gradient(180deg, #60a5fa, #3b82f6);
+      border: 3px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .door-2 {
+      background: linear-gradient(145deg, #4ade80, #22c55e, #16a34a);
+      box-shadow: 0 11px 0 #15803d, 0 18px 28px rgba(0, 0, 0, 0.2);
+    }
+    .door-2 .door-inner {
+      background: linear-gradient(180deg, #4ade80, #22c55e);
+      border: 3px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .door-4 {
+      background: linear-gradient(145deg, #fb7185, #f43f5e, #e11d48);
+      box-shadow: 0 11px 0 #be123c, 0 18px 28px rgba(0, 0, 0, 0.2);
+    }
+    .door-4 .door-inner {
+      background: linear-gradient(180deg, #fb7185, #f43f5e);
+      border: 3px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .door-number {
+      font-size: var(--door-num-size);
+      font-weight: 900;
+      color: #090d16;
+      line-height: 1;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .door-topic {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.92em;
+      padding: 5px 16px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Trạng thái khi ô cửa đã mở khóa xong */
+    .door-card.opened .door-inner {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #16a34a;
+    }
+
+    .door-card.opened .door-number {
+      font-size: 2.3em;
+      color: #15803d;
+    }
+
+    .door-status-pill {
+      margin-top: 8px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95em;
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       6. CỬA SỔ MODAL MỞ Ô CỬA & PHIẾU KẾT QUẢ (RỘNG 92VW, MAX-WIDTH 1050PX)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 92vw;
+      max-width: 1050px;
+      max-height: 94vh;
+      border-radius: 24px;
+      border: 4px solid #38bdf8;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 16px 22px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .head-1 { background: linear-gradient(135deg, #d97706, #eab308); }
+    .head-2 { background: linear-gradient(135deg, #15803d, #22c55e); }
+    .head-3 { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .head-4 { background: linear-gradient(135deg, #be123c, #f43f5e); }
+    .head-cert { background: linear-gradient(135deg, #ea580c, #e11d48); }
+
+    .modal-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.24);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.85em;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      font-size: 1.35em;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .modal-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-calc-toggle {
+      background: #fef08a;
+      color: #0f172a;
+      border: 2px solid #ffffff;
+    }
+
+    .btn-close-x {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 1.3em;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Bảng Máy tính nháp mini */
+    .calc-drawer {
+      background: #fffbeb;
+      border-bottom: 2px solid #fcd34d;
+      padding: 14px 22px;
+      display: none;
+    }
+
+    .calc-drawer.open {
+      display: block;
+    }
+
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .formula-list {
+      font-size: 0.92em;
+      color: #1e293b;
+    }
+
+    .formula-list div {
+      margin-bottom: 4px;
+    }
+
+    .calc-pad {
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .calc-screen-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    #calc-screen {
+      width: 100%;
+      text-align: right;
+      font-family: monospace;
+      font-weight: 900;
+      font-size: 1.2em;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .calc-keys button {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .calc-keys button.op {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .calc-keys button.eq {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    /* Thân Modal cuộn */
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .theory-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .theory-heading {
+      font-weight: 900;
+      color: #0f172a;
+      font-size: 1.08em;
+      margin-bottom: 10px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      font-size: 0.92em;
+    }
+
+    .step-item {
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .situation-card {
+      background: #f0f9ff;
+      border: 2.5px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .situation-heading {
+      font-weight: 900;
+      color: #0c4a6e;
+      font-size: 1.08em;
+      margin-bottom: 8px;
+    }
+
+    .situation-text {
+      font-size: 1.05em;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .hl-red { color: #be123c; font-weight: 800; }
+    .hl-blue { color: #0369a1; font-weight: 800; }
+    .hl-green { color: #15803d; font-weight: 800; }
+
+    /* Các câu hỏi Đúng / Sai */
+    .quiz-section-title {
+      font-weight: 900;
+      color: #be123c;
+      font-size: 1.12em;
+      margin-bottom: 10px;
+    }
+
+    .statement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .statement-box {
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 18px;
+      background: #ffffff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .statement-box.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .statement-box.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .statement-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .statement-text {
+      flex: 1;
+      font-size: 1.04em;
+      font-weight: 600;
+    }
+
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 900;
+      margin-right: 8px;
+      text-transform: uppercase;
+    }
+
+    .tf-buttons {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tf-btn {
+      min-width: 104px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tf-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #e0f2fe;
+    }
+
+    .tf-btn.selected {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+    }
+
+    .tf-btn.ans-right {
+      background: #16a34a !important;
+      color: #ffffff !important;
+      border-color: #15803d !important;
+    }
+
+    .tf-btn.ans-wrong {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #b91c1c !important;
+    }
+
+    .tf-btn.ans-hint {
+      background: #dcfce7 !important;
+      color: #14532d !important;
+      border-color: #16a34a !important;
+    }
+
+    .explanation-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #94a3b8;
+    }
+
+    .exp-status {
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .exp-detail {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.96em;
+      color: #1e293b;
+    }
+
+    /* Footer Modal */
+    .modal-foot {
+      padding: 14px 22px;
+      background: #f8fafc;
+      border-top: 2px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-check-ans {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 1.05em;
+      padding: 12px 24px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+    }
+
+    .btn-back-doors {
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 1.05em;
+      padding: 12px 24px;
+    }
+
+    /* ==========================================================================
+       7. PHIẾU KẾT QUẢ & THÔNG BÁO TOAST
+       ========================================================================== */
+    .cert-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .cert-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .cert-door-item {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .cert-door-item.done {
+      border-color: #6ee7b7;
+      background: #ecfdf5;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      font-weight: 700;
+      max-width: 440px;
+      display: none;
+    }
+
+    .toast-msg.show {
+      display: block;
+    }
+
+    /* Responsive trên Tablet & Điện thoại */
+    @media (max-width: 768px) {
+      .doors-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .door-card {
+        height: 190px;
+      }
+      .statement-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .tf-buttons {
+        width: 100%;
+      }
+      .tf-btn {
+        flex: 1;
+      }
+      .calc-layout,
+      .cert-summary-grid,
+      .cert-breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+      .balloon-svg,
+      .tree-svg {
+        display: none;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      #cert-modal {
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+      }
+      #cert-modal .modal-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HỌA TIẾT NỀN BẦU TRỜI, MẶT TRỜI, CẦU VỒNG, MÂY, BÓNG BAY, CÂY XANH -->
+  <div class="bg-decor no-print" aria-hidden="true">
+    <svg class="sun-svg" viewBox="0 0 140 140">
+      <line x1="70" y1="8" x2="70" y2="25" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="70" y1="115" x2="70" y2="132" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="8" y1="70" x2="25" y2="70" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="115" y1="70" x2="132" y2="70" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="26" y1="26" x2="38" y2="38" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="102" y1="102" x2="114" y2="114" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="114" y1="26" x2="102" y2="38" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <line x1="38" y1="102" x2="26" y2="114" stroke="#FACC15" stroke-width="6" stroke-linecap="round" />
+      <circle cx="70" cy="70" r="34" fill="#FDE047" stroke="#FACC15" stroke-width="4" />
+    </svg>
+
+    <svg class="rainbow-svg" viewBox="0 0 800 420" fill="none">
+      <path d="M50 400 A350 350 0 0 1 750 400" stroke="#FB7185" stroke-width="22" />
+      <path d="M72 400 A328 328 0 0 1 728 400" stroke="#FDBA74" stroke-width="22" />
+      <path d="M94 400 A306 306 0 0 1 706 400" stroke="#FDE047" stroke-width="22" />
+      <path d="M116 400 A284 284 0 0 1 684 400" stroke="#86EFAC" stroke-width="22" />
+      <path d="M138 400 A262 262 0 0 1 662 400" stroke="#7DD3FC" stroke-width="22" />
+      <path d="M160 400 A240 240 0 0 1 640 400" stroke="#C4B5FD" stroke-width="22" />
+    </svg>
+
+    <svg class="cloud-1" viewBox="0 0 200 80" fill="white">
+      <path d="M45 65h110a25 25 0 0 0 4-49.7A35 35 0 0 0 92 12a30 30 0 0 0-49 23A20 20 0 0 0 45 65z" />
+    </svg>
+
+    <svg class="cloud-2" viewBox="0 0 200 80" fill="white">
+      <path d="M45 65h110a25 25 0 0 0 4-49.7A35 35 0 0 0 92 12a30 30 0 0 0-49 23A20 20 0 0 0 45 65z" />
+    </svg>
+
+    <svg class="balloon-svg" viewBox="0 0 120 200" fill="none">
+      <path d="M35 80 Q32 135 45 185" stroke="#64748B" stroke-width="2" />
+      <path d="M78 100 Q72 145 55 185" stroke="#64748B" stroke-width="2" />
+      <ellipse cx="35" cy="52" rx="24" ry="30" fill="#FB7185" />
+      <ellipse cx="28" cy="42" rx="5" ry="9" fill="#FECDD3" opacity="0.7" />
+      <polygon points="35,82 30,88 40,88" fill="#E11D48" />
+      <ellipse cx="78" cy="72" rx="22" ry="28" fill="#38BDF8" />
+      <ellipse cx="71" cy="63" rx="4" ry="8" fill="#BAE6FD" opacity="0.75" />
+      <polygon points="78,100 73,106 83,106" fill="#0284C7" />
+    </svg>
+
+    <svg class="tree-svg" viewBox="0 0 100 120">
+      <rect x="42" y="75" width="16" height="40" rx="4" fill="#92400E" />
+      <circle cx="50" cy="52" r="34" fill="#16A34A" />
+      <circle cx="32" cy="60" r="22" fill="#22C55E" />
+      <circle cx="68" cy="60" r="22" fill="#15803D" />
+      <circle cx="36" cy="42" r="4" fill="#EF4444" />
+      <circle cx="62" cy="54" r="4" fill="#FACC15" />
+      <circle cx="48" cy="66" r="4" fill="#EF4444" />
+    </svg>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div class="app-container no-print">
+
+    <!-- TIÊU ĐỀ TRÒ CHƠI Ở TRÊN CÙNG -->
+    <header class="game-header-title">
+      <h1 class="title-3d">TRÒ CHƠI: Ô CỬA BÍ MẬT</h1>
+      <div class="subtitle-pill">
+        📘 GDKT &amp; PL 12 – Bài 5: Lập kế hoạch kinh doanh (Kết nối tri thức với cuộc sống)
+      </div>
+    </header>
+
+    <!-- THANH THÔNG TIN HỌC SINH & ĐIỂM SỐ -->
+    <section class="student-bar">
+      <div class="student-bar-top">
+        <div class="input-group-wrap">
+          <div class="input-box">
+            <label for="inp-name">👤 Họ và tên:</label>
+            <input id="inp-name" type="text" placeholder="Nhập họ tên học sinh..." />
+          </div>
+          <div class="input-box">
+            <label for="inp-class">🏫 Lớp:</label>
+            <input id="inp-class" type="text" placeholder="12A1" />
+          </div>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-badge stat-doors">
+            <span>🚪 Đã mở:</span>
+            <span id="ui-opened" class="stat-number">0/4</span>
+          </div>
+
+          <div class="stat-badge stat-score">
+            <span>🏆 Điểm số:</span>
+            <span id="ui-score" class="stat-number">0</span>
+            <span>/ 400</span>
+            <span id="ui-scale10" class="scale10-tag">0.0/10</span>
+          </div>
+
+          <button id="btn-font" type="button" class="btn btn-font" onclick="toggleFontSize()">
+            🔍 Cỡ chữ: Lớn
+          </button>
+
+          <button type="button" class="btn btn-cert" onclick="openCertModal()">
+            📜 Phiếu kết quả
+          </button>
+
+          <button type="button" class="btn btn-reset" onclick="resetAllGame()">
+            🔄 Chơi lại
+          </button>
+        </div>
+      </div>
+
+      <div class="student-bar-sub">
+        <span>💡 Bấm trực tiếp vào từng ô cửa <strong>1, 3, 2, 4</strong> để mở khóa kiến thức &amp; giải bài toán kinh doanh!</span>
+        <span id="ui-greeting" style="font-weight: 800; color: #0369a1;">Chúc các em chinh phục trọn vẹn 400 điểm!</span>
+      </div>
+    </section>
+
+    <!-- SÂN KHẤU 4 Ô CỬA BÍ MẬT (BỐ CỤC 2x2: HÀNG TRÊN 1 - 3, HÀNG DƯỚI 2 - 4) -->
+    <main class="doors-stage">
+      <div id="secret-banner" class="secret-banner">
+        <div style="font-weight: 900; color: #b45309; font-size: 0.95em;">🎉 CHÚC MỪNG EM ĐÃ MỞ KHÓA TOÀN BỘ 4 Ô CỬA BÍ MẬT!</div>
+        <div style="font-weight: 900; color: #be123c; font-size: 1.35em; margin: 4px 0;">
+          “LẬP KẾ HOẠCH KINH DOANH BÀI BẢN – CHÌA KHÓA KHỞI NGHIỆP THÀNH CÔNG”
+        </div>
+        <div>Bấm nút <strong>“📜 Phiếu kết quả”</strong> ở trên để xem tổng kết điểm và in phiếu nộp cô giáo nhé!</div>
+      </div>
+
+      <div class="doors-grid">
+        <!-- Ô CỬA 1 (Vàng - Hàng trên bên trái) -->
+        <div id="door-1" class="door-card door-1" role="button" tabindex="0" onclick="openDoor(1)">
+          <div class="door-inner">
+            <div class="door-knob"></div>
+            <div id="door-num-1" class="door-number">1</div>
+            <div class="door-topic">Khái niệm KHKD &amp; Tình huống chị H</div>
+            <div id="door-status-1"></div>
+          </div>
+        </div>
+
+        <!-- Ô CỬA 3 (Xanh dương - Hàng trên bên phải) -->
+        <div id="door-3" class="door-card door-3" role="button" tabindex="0" onclick="openDoor(3)">
+          <div class="door-inner">
+            <div class="door-knob"></div>
+            <div id="door-num-3" class="door-number">3</div>
+            <div class="door-topic">Nội dung KHKD &amp; Khởi nghiệp xanh</div>
+            <div id="door-status-3"></div>
+          </div>
+        </div>
+
+        <!-- Ô CỬA 2 (Xanh lá - Hàng dưới bên trái) -->
+        <div id="door-2" class="door-card door-2" role="button" tabindex="0" onclick="openDoor(2)">
+          <div class="door-inner">
+            <div class="door-knob"></div>
+            <div id="door-num-2" class="door-number">2</div>
+            <div class="door-topic">5 Bước lập KHKD &amp; Quán cà phê anh H</div>
+            <div id="door-status-2"></div>
+          </div>
+        </div>
+
+        <!-- Ô CỬA 4 (Đỏ hồng - Hàng dưới bên phải) -->
+        <div id="door-4" class="door-card door-4" role="button" tabindex="0" onclick="openDoor(4)">
+          <div class="door-inner">
+            <div class="door-knob"></div>
+            <div id="door-num-4" class="door-number">4</div>
+            <div class="door-topic">Điểm hòa vốn &amp; Nông sản VietGAP</div>
+            <div id="door-status-4"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL NỘI DUNG Ô CỬA BÍ MẬT
+       ========================================================================== -->
+  <div id="door-modal" class="modal-overlay no-print" onclick="handleBackdropClick(event, 'door-modal')">
+    <div class="modal-box">
+      <div id="modal-head" class="modal-head head-1">
+        <div>
+          <div id="modal-tag" class="modal-tag">Ô CỬA SỐ 1</div>
+          <div id="modal-title" class="modal-title">Tiêu đề ô cửa</div>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn btn-calc-toggle" onclick="toggleCalc()">
+            🧮 Máy tính nháp
+          </button>
+          <button type="button" class="btn-close-x" onclick="closeModal('door-modal')" title="Đóng">✕</button>
+        </div>
+      </div>
+
+      <!-- Ngăn Máy tính nháp nhanh & Bảng công thức -->
+      <div id="calc-drawer" class="calc-drawer">
+        <div class="calc-layout">
+          <div class="formula-list">
+            <div style="font-weight: 900; color: #92400e; margin-bottom: 4px;">📐 Công thức tính nhanh trong kinh doanh:</div>
+            <div>• <strong>Doanh thu (DT)</strong> = Giá bán × Sản lượng (hoặc Tổng chi phí + Lợi nhuận)</div>
+            <div>• <strong>Tiền hoàn vốn/tháng</strong> = Vốn đầu tư ban đầu ÷ Số tháng hoàn vốn</div>
+            <div>• <strong>DT hòa vốn/tháng</strong> = Chi phí duy trì hằng tháng + Tiền hoàn vốn/tháng</div>
+            <div>• <strong>Lợi nhuận</strong> = Doanh thu − Tổng chi phí</div>
+          </div>
+          <div class="calc-pad">
+            <div class="calc-screen-row">
+              <input id="calc-screen" type="text" readonly placeholder="0" />
+              <button type="button" class="btn" style="background:#ef4444; color:#fff; padding:6px 14px;" onclick="calcClear()">C</button>
+            </div>
+            <div class="calc-keys">
+              <button type="button" onclick="calcKey('7')">7</button>
+              <button type="button" onclick="calcKey('8')">8</button>
+              <button type="button" onclick="calcKey('9')">9</button>
+              <button type="button" class="op" onclick="calcKey('/')">÷</button>
+              <button type="button" onclick="calcKey('4')">4</button>
+              <button type="button" onclick="calcKey('5')">5</button>
+              <button type="button" onclick="calcKey('6')">6</button>
+              <button type="button" class="op" onclick="calcKey('*')">×</button>
+              <button type="button" onclick="calcKey('1')">1</button>
+              <button type="button" onclick="calcKey('2')">2</button>
+              <button type="button" onclick="calcKey('3')">3</button>
+              <button type="button" class="op" onclick="calcKey('-')">−</button>
+              <button type="button" onclick="calcKey('0')">0</button>
+              <button type="button" onclick="calcKey('.')">.</button>
+              <button type="button" class="eq" onclick="calcEval()">=</button>
+              <button type="button" class="op" onclick="calcKey('+')">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thân Modal (Lý thuyết + Tình huống + 4 câu Đúng/Sai) -->
+      <div id="modal-body" class="modal-body"></div>
+
+      <!-- Chân Modal -->
+      <div class="modal-foot">
+        <div id="modal-foot-msg" style="font-weight: 700; color: #334155;">
+          Chọn <strong>ĐÚNG</strong> hoặc <strong>SAI</strong> cho cả 4 nhận định a, b, c, d.
+        </div>
+        <div style="display: flex; gap: 10px; margin-left: auto;">
+          <button id="btn-submit-door" type="button" class="btn btn-check-ans" onclick="checkDoorAnswers()">
+            ✅ KIỂM TRA ĐÁP ÁN &amp; NHẬN ĐIỂM
+          </button>
+          <button id="btn-back-door" type="button" class="btn btn-back-doors" style="display: none;" onclick="closeModal('door-modal')">
+            🚪 Quay lại chọn ô cửa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL PHIẾU KẾT QUẢ TỔNG HỢP
+       ========================================================================== -->
+  <div id="cert-modal" class="modal-overlay" onclick="handleBackdropClick(event, 'cert-modal')">
+    <div class="modal-box">
+      <div class="modal-head head-cert">
+        <div>
+          <div class="modal-tag">GDKT &amp; PL 12 – BÀI 5: LẬP KẾ HOẠCH KINH DOANH</div>
+          <div class="modal-title">🏆 PHIẾU KẾT QUẢ THỰC HÀNH TRÒ CHƠI Ô CỬA BÍ MẬT</div>
+        </div>
+        <button type="button" class="btn-close-x no-print" onclick="closeModal('cert-modal')" title="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="cert-summary-grid">
+          <div>
+            <div style="font-size: 0.85em; font-weight: 800; color: #64748b;">HỌC SINH THỰC HIỆN</div>
+            <div id="cert-name" style="font-size: 1.25em; font-weight: 900; color: #0f172a; margin-top: 4px;">Học sinh THPT</div>
+            <div id="cert-class" style="font-weight: 800; color: #0369a1;">Lớp: ---</div>
+          </div>
+          <div>
+            <div style="font-size: 0.85em; font-weight: 800; color: #64748b;">TỔNG ĐIỂM ĐẠT ĐƯỢC</div>
+            <div style="font-size: 1.55em; font-weight: 900; color: #16a34a;">
+              <span id="cert-score">0</span> <span style="font-size: 0.65em; color: #64748b;">/ 400</span>
+            </div>
+            <div style="font-weight: 800; color: #065f46;">Quy đổi thang 10: <span id="cert-scale10">0.0 điểm</span></div>
+          </div>
+          <div>
+            <div style="font-size: 0.85em; font-weight: 800; color: #64748b;">XẾP LOẠI NĂNG LỰC</div>
+            <div id="cert-rank" style="font-weight: 900; color: #e11d48; margin-top: 4px;">Đang thực hiện thử thách</div>
+            <div id="cert-progress" style="font-size: 0.9em; color: #475569; font-weight: 700;">Đã mở: 0/4 ô cửa</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight: 900; font-size: 1.08em; margin-bottom: 10px;">📊 Bảng thống kê điểm từng Ô Cửa Bí Mật:</div>
+          <div id="cert-breakdown" class="cert-breakdown-grid"></div>
+        </div>
+      </div>
+
+      <div class="modal-foot no-print">
+        <button type="button" class="btn btn-reset" onclick="resetAllGame()">🔄 Chơi lại từ đầu</button>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn" style="background:#0284c7; color:#fff;" onclick="window.print()">🖨️ In / Lưu PDF Phiếu Kết Quả</button>
+          <button type="button" class="btn btn-check-ans" onclick="closeModal('cert-modal')">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO NHẸ (TOAST) -->
+  <div id="toast-box" class="toast-msg no-print"></div>
+
+  <script>
+    /* ==========================================================================
+       1. CƠ SỞ DỮ LIỆU NỘI DUNG 4 Ô CỬA BÍ MẬT (CHUẨN SGK KTPL 12 - BÀI 5)
+       ========================================================================== */
+    const DOORS = {
+      1: {
+        id: 1,
+        headClass: "head-1",
+        tag: "Ô CỬA SỐ 1 • KHÁI NIỆM & SỰ CẦN THIẾT CỦA KẾ HOẠCH KINH DOANH",
+        title: "Khái Niệm Kế Hoạch Kinh Doanh & Tình Huống Chị H",
+        theoryTitle: "📘 Mảnh ghép kiến thức 1: Khái niệm & Sự cần thiết phải lập Kế hoạch kinh doanh (SGK KTPL 12)",
+        theoryHtml: `
+          <div style="display: grid; gap: 8px; font-size: 0.96em;">
+            <div>• <strong>Khái niệm:</strong> Kế hoạch kinh doanh là một bản trình bày <em>ý tưởng kinh doanh</em> và <em>cách thức hiện thực hóa ý tưởng đó</em> của người kinh doanh (bao gồm định hướng tương lai, mục tiêu và chiến lược phát triển trong khoảng thời gian nhất định).</div>
+            <div>• <strong>Sự cần thiết:</strong> Giúp chủ thể kinh doanh nắm bắt thực tế, xác định rõ <strong>mục tiêu, chiến lược, thị trường, khách hàng, đối thủ cạnh tranh, nội lực bản thân</strong>; nhận diện thiếu sót và <strong>chủ động phòng ngừa rủi ro</strong> để kinh doanh hiệu quả.</div>
+          </div>
+        `,
+        situationTitle: "📖 Tình huống 1 (Cửa hàng đồ uống kết hợp không gian làm việc của chị H):",
+        situationHtml: `Sau khi khảo sát nhu cầu của sinh viên, cán bộ và nhân viên quanh khu vực trường Đại học X, chị H dự định mở một cửa hàng bán đồ uống kết hợp không gian làm việc. Chị xác định số vốn đầu tư là <span class="hl-red">600 triệu đồng</span> và tổng chi phí hàng tháng là <span class="hl-red">50 triệu đồng</span>. Đồng thời, chị xây dựng thực đơn đồ uống phong phú, chú trọng trang trí không gian cửa hàng theo nhiều phong cách khác nhau. Ngoài ra, chị tập trung vào nhóm khách hàng từ <span class="hl-blue">20 tuổi đến 45 tuổi</span>, xây dựng các chương trình khuyến mại và dự kiến hoàn vốn đầu tư ban đầu sau <span class="hl-red">10 tháng</span>.`,
+        questions: [
+          {
+            key: "a",
+            text: "Việc chị H khảo sát nhu cầu quanh trường Đại học X và xác định nhóm khách hàng từ 20 đến 45 tuổi là thực hiện bước phân tích các điều kiện thực hiện ý tưởng kinh doanh.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Phân tích khách hàng (nhu cầu, độ tuổi, thị hiếu...) và thị trường mục tiêu thuộc Bước 3: Phân tích các điều kiện thực hiện ý tưởng kinh doanh."
+          },
+          {
+            key: "b",
+            text: "Để hoàn vốn đầu tư ban đầu sau 10 tháng, chị H cần đạt doanh thu trung bình mỗi tháng là 60 triệu đồng.",
+            answer: false,
+            explain: "<strong>SAI.</strong> Tiền hoàn vốn mỗi tháng là 600 ÷ 10 = <strong>60 triệu đồng</strong>; cộng với chi phí hoạt động hàng tháng <strong>50 triệu đồng</strong> thì doanh thu trung bình mỗi tháng phải đạt: 60 + 50 = <strong>110 triệu đồng/tháng</strong>."
+          },
+          {
+            key: "c",
+            text: "Xây dựng thực đơn phong phú, trang trí không gian và lên chương trình khuyến mại thuộc nội dung xác định chiến lược và kế hoạch hoạt động kinh doanh.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Đây là các nội dung thuộc Kế hoạch tổ chức sản xuất/cung cấp sản phẩm và Kế hoạch tiếp thị, bán hàng trong chiến lược kinh doanh."
+          },
+          {
+            key: "d",
+            text: "Nếu đạt doanh thu trung bình 125 triệu đồng/tháng thì sau 10 tháng chị H không chỉ hoàn đủ vốn đầu tư ban đầu mà còn thu được khoản lợi nhuận ròng 150 triệu đồng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Tổng doanh thu 10 tháng = 125 × 10 = <strong>1.250 triệu đồng</strong>; Tổng chi phí 10 tháng = Vốn đầu tư (600 tr) + Chi phí hoạt động (50 × 10 = 500 tr) = <strong>1.100 triệu đồng</strong>; Lợi nhuận ròng = 1.250 − 1.100 = <strong>150 triệu đồng</strong>."
+          }
+        ]
+      },
+
+      2: {
+        id: 2,
+        headClass: "head-2",
+        tag: "Ô CỬA SỐ 2 • 5 BƯỚC LẬP KẾ HOẠCH KINH DOANH",
+        title: "Quy Trình 5 Bước Lập KHKD & Tình Huống Quán Cà Phê Anh H",
+        theoryTitle: "📘 Mảnh ghép kiến thức 2: Quy trình 5 bước lập kế hoạch kinh doanh (SGK KTPL 12 - Trang 42-44)",
+        theoryHtml: `
+          <div class="steps-grid">
+            <div class="step-item"><strong>Bước 1:</strong> Xác định định hướng, <em>ý tưởng kinh doanh</em>.</div>
+            <div class="step-item"><strong>Bước 2:</strong> Xác định <em>mục tiêu kinh doanh</em> (ngắn, trung, dài hạn).</div>
+            <div class="step-item"><strong>Bước 3:</strong> Phân tích <em>điều kiện thực hiện</em> (sản phẩm, khách hàng, đối thủ, điểm mạnh/yếu, pháp lí).</div>
+            <div class="step-item"><strong>Bước 4:</strong> Xác định <em>chiến lược kinh doanh</em> &amp; kế hoạch thực hiện (sản xuất, tiếp thị, nhân sự, tài chính).</div>
+            <div class="step-item"><strong>Bước 5:</strong> Đánh giá <em>cơ hội, rủi ro tiềm ẩn</em> và biện pháp xử lí.</div>
+          </div>
+        `,
+        situationTitle: "📖 Tình huống 2 (Quán cà phê của anh H – Tính quỹ lương, chi phí & doanh thu):",
+        situationHtml: `Anh H mở quán cà phê, dự kiến thuê thêm <span class="hl-blue">2 nhân viên phục vụ bàn</span> và <span class="hl-blue">2 kĩ thuật pha chế</span>, chia làm hai ca. Mức lương nhân viên phục vụ cao hơn <span class="hl-red">35%</span> so với mức lương tối thiểu vùng là <span class="hl-red">4.960.000 đồng/tháng</span>, nhân viên pha chế cao hơn <span class="hl-red">65%</span>. Chi phí nguyên vật liệu và mặt bằng cố định hằng tháng là <span class="hl-red">22 triệu đồng</span>. Anh H đặt mục tiêu lợi nhuận ròng đạt <span class="hl-green">15 triệu đồng/tháng</span> và trích <span class="hl-red">8%</span> số tiền lời này để mua quà khuyến mại tặng khách thân thiết (tính vào chi phí kinh doanh trong tháng).`,
+        questions: [
+          {
+            key: "a",
+            text: "Tổng quỹ lương hằng tháng anh H phải trả cho cả 4 nhân viên là 29.760.000 đồng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Lương 1 phục vụ = 4.960.000 × 1,35 = 6.696.000 đ → 2 người = <strong>13.392.000 đ</strong>.<br>Lương 1 pha chế = 4.960.000 × 1,65 = 8.184.000 đ → 2 người = <strong>16.368.000 đ</strong>.<br>Tổng quỹ lương = 13.392.000 + 16.368.000 = <strong>29.760.000 đồng (29,76 triệu đồng)</strong>."
+          },
+          {
+            key: "b",
+            text: "Tổng chi phí kinh doanh hằng tháng của quán (bao gồm lương, nguyên vật liệu, mặt bằng và 8% quỹ quà tặng khách thân thiết) là 52,96 triệu đồng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Quỹ quà tặng = 8% × 15 triệu = <strong>1,2 triệu đồng</strong>.<br>Tổng chi phí = Lương (29,76 tr) + Nguyên liệu &amp; mặt bằng (22 tr) + Quà tặng (1,2 tr) = <strong>52,96 triệu đồng</strong>."
+          },
+          {
+            key: "c",
+            text: "Để đạt mục tiêu lợi nhuận 15 triệu đồng/tháng, quán cà phê của anh H cần đạt mức doanh thu tối thiểu là 67,96 triệu đồng/tháng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Doanh thu tối thiểu = Tổng chi phí (52,96 triệu) + Lợi nhuận mục tiêu (15 triệu) = <strong>67,96 triệu đồng/tháng</strong>."
+          },
+          {
+            key: "d",
+            text: "Trong bản kế hoạch trên, anh H đã hoàn thiện đầy đủ cả 5 bước lập kế hoạch kinh doanh nên không cần bổ sung phương án xử lí rủi ro.",
+            answer: false,
+            explain: "<strong>SAI.</strong> Anh H mới đề cập kế hoạch nhân sự, tài chính, tiếp thị nhưng <strong>chưa đánh giá cơ hội, rủi ro tiềm ẩn và biện pháp xử lí ở Bước 5</strong>."
+          }
+        ]
+      },
+
+      3: {
+        id: 3,
+        headClass: "head-3",
+        tag: "Ô CỬA SỐ 3 • NỘI DUNG CƠ BẢN CỦA BẢN KẾ HOẠCH KINH DOANH",
+        title: "Nội Dung Bản KHKD & Khởi Nghiệp Xà Phòng Thảo Mộc Xanh",
+        theoryTitle: "📘 Mảnh ghép kiến thức 3: Nội dung cơ bản của bản Kế hoạch kinh doanh (SGK KTPL 12 - Trang 40-41)",
+        theoryHtml: `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; font-size: 0.95em;">
+            <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:10px 12px;">
+              <strong>1. Tóm tắt kế hoạch kinh doanh:</strong> Tên kế hoạch, ý tưởng nổi bật, mục tiêu kinh doanh, điều kiện thực hiện (điểm mạnh, điểm yếu, đối thủ), chiến lược khái quát, cơ hội &amp; rủi ro.
+            </div>
+            <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:10px 12px;">
+              <strong>2. Kế hoạch hoạt động kinh doanh:</strong> Tổ chức sản xuất; Tiếp thị – bán hàng; Phát triển doanh nghiệp; Nhân sự; Tài chính (vốn, doanh thu, chi phí, lợi nhuận); Phân tích rủi ro &amp; biện pháp xử lí.
+            </div>
+          </div>
+        `,
+        situationTitle: "📖 Tình huống 3 (Khởi nghiệp xanh – Xà phòng thảo mộc của nhóm bạn M):",
+        situationHtml: `Nhận thấy xu hướng tiêu dùng xanh ngày càng phổ biến, bạn M cùng nhóm bạn lập kế hoạch kinh doanh xà phòng thảo mộc thủ công với số vốn đầu tư ban đầu là <span class="hl-red">180 triệu đồng</span>. Chi phí nguyên liệu, bao bì, nhân công và quảng bá trung bình mỗi tháng là <span class="hl-red">35 triệu đồng</span>. Nhóm đặt mục tiêu bán được <span class="hl-blue">1.000 bánh xà phòng</span> mỗi tháng với giá bán <span class="hl-blue">50.000 đồng/bánh</span> và dự kiến hoàn vốn đầu tư ban đầu sau đúng <span class="hl-red">12 tháng</span>.`,
+        questions: [
+          {
+            key: "a",
+            text: "Doanh thu dự kiến mỗi tháng của nhóm bạn M khi bán hết 1.000 bánh xà phòng là 50 triệu đồng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Doanh thu = Sản lượng × Giá bán = 1.000 bánh × 50.000 đồng = <strong>50.000.000 đồng (50 triệu đồng/tháng)</strong>."
+          },
+          {
+            key: "b",
+            text: "Với mức doanh thu 50 triệu đồng/tháng và chi phí 35 triệu đồng/tháng, nhóm bạn M sẽ hoàn đủ vốn đầu tư 180 triệu đồng sau đúng 12 tháng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Lãi ròng mỗi tháng = Doanh thu (50 tr) − Chi phí (35 tr) = <strong>15 triệu đồng/tháng</strong>.<br>Thời gian hoàn vốn = 180 triệu ÷ 15 triệu/tháng = <strong>12 tháng</strong>."
+          },
+          {
+            key: "c",
+            text: "Nếu nhóm bạn M muốn rút ngắn thời gian hoàn vốn xuống còn 9 tháng (giữ nguyên chi phí 35 triệu đồng/tháng và giá bán 50.000 đồng/bánh) thì doanh thu mỗi tháng cần đạt 55 triệu đồng, tương ứng 1.100 bánh/tháng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Hoàn vốn 9 tháng cần lãi = 180 ÷ 9 = <strong>20 triệu đồng/tháng</strong>.<br>Doanh thu cần đạt = Chi phí (35 tr) + Lãi (20 tr) = <strong>55 triệu đồng/tháng</strong>, tương ứng 55.000.000 ÷ 50.000 = <strong>1.100 bánh/tháng</strong>."
+          },
+          {
+            key: "d",
+            text: "Việc xác định mục tiêu hoàn vốn sau 12 tháng thuộc bước Xác định mục tiêu kinh doanh (mục tiêu ngắn hạn) trong quy trình lập kế hoạch kinh doanh.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Theo SGK KTPL 12, mục tiêu thực hiện trong khoảng thời gian từ 1 tháng đến 1 năm (12 tháng) là <strong>mục tiêu ngắn hạn</strong> thuộc Bước 2."
+          }
+        ]
+      },
+
+      4: {
+        id: 4,
+        headClass: "head-4",
+        tag: "Ô CỬA SỐ 4 • KẾ HOẠCH TÀI CHÍNH & PHÂN TÍCH ĐIỂM HÒA VỐN",
+        title: "Phân Tích Điểm Hòa Vốn & Nông Sản Sạch VietGAP Của Anh K",
+        theoryTitle: "📘 Mảnh ghép kiến thức 4: Kế hoạch tài chính & Phân tích điểm hòa vốn (SGK KTPL 12 - Trang 44)",
+        theoryHtml: `
+          <div style="display: grid; gap: 6px; font-size: 0.95em;">
+            <div>• <strong>Tổng chi phí</strong> = Vốn đầu tư ban đầu + Chi phí duy trì hằng tháng × Số tháng.</div>
+            <div>• <strong>Doanh thu hòa vốn/tháng</strong> = (Vốn đầu tư ban đầu ÷ Số tháng hoàn vốn) + Chi phí hoạt động hằng tháng.</div>
+            <div>• <strong>Lợi nhuận</strong> = Doanh thu − Tổng chi phí. Phân tích điểm hòa vốn giúp đánh giá tính hợp lí của sản lượng, giá bán và chi phí.</div>
+          </div>
+        `,
+        situationTitle: "📖 Tình huống 4 (Kinh doanh nông sản sạch VietGAP của anh K):",
+        situationHtml: `Anh K đầu tư <span class="hl-red">300 triệu đồng</span> xây dựng hệ thống kho lạnh mini và cửa hàng phân phối trái cây sạch đạt chuẩn VietGAP tại địa phương. Chi phí điện kho lạnh, vận chuyển, thuê mặt bằng và nhân viên hằng tháng là <span class="hl-red">45 triệu đồng</span>. Anh K dự kiến thu mua trái cây với giá vốn trung bình <span class="hl-blue">25.000 đồng/kg</span> và bán ra thị trường với giá <span class="hl-blue">40.000 đồng/kg</span>, đặt mục tiêu hoàn vốn đầu tư ban đầu sau <span class="hl-red">10 tháng</span>.`,
+        questions: [
+          {
+            key: "a",
+            text: "Phần chênh lệch giữa giá bán và giá vốn mỗi ki-lô-gam trái cây của anh K là 15.000 đồng/kg.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Chênh lệch (lãi gộp trên 1 kg) = Giá bán (40.000 đ) − Giá vốn (25.000 đ) = <strong>15.000 đồng/kg</strong>."
+          },
+          {
+            key: "b",
+            text: "Để vừa bù đắp chi phí cố định 45 triệu đồng/tháng vừa hoàn vốn 300 triệu đồng trong 10 tháng, mỗi tháng anh K cần đạt mức lãi gộp (doanh thu trừ tiền vốn nhập trái cây) là 75 triệu đồng.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Tiền hoàn vốn mỗi tháng = 300 ÷ 10 = <strong>30 triệu đồng</strong>; cộng chi phí cố định <strong>45 triệu đồng</strong> = <strong>75 triệu đồng</strong> lãi gộp/tháng."
+          },
+          {
+            key: "c",
+            text: "Sản lượng trái cây tối thiểu anh K phải bán được mỗi tháng để hoàn vốn đúng 10 tháng là 4.000 kg, tương ứng doanh thu 160 triệu đồng/tháng.",
+            answer: false,
+            explain: "<strong>SAI.</strong> Sản lượng cần bán = Lãi gộp cần đạt (75.000.000 đ) ÷ Lãi gộp/kg (15.000 đ) = <strong>5.000 kg/tháng</strong>.<br>Doanh thu tương ứng = 5.000 kg × 40.000 đồng = <strong>200 triệu đồng/tháng</strong>."
+          },
+          {
+            key: "d",
+            text: "Do trái cây tươi dễ hư hỏng khi biến động thời tiết hoặc nguồn cung gián đoạn, anh K cần dự trữ nguồn vốn lưu động và đa dạng hóa nhà vườn cung cấp để quản trị rủi ro.",
+            answer: true,
+            explain: "<strong>ĐÚNG.</strong> Đây chính là giải pháp quản trị rủi ro (đa dạng hóa quan hệ kinh doanh, lập nguồn dự trữ cần thiết) ở Bước 5 trong SGK KTPL 12."
+          }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       2. TRẠNG THÁI TRÒ CHƠI & ÂM THANH WEB AUDIO API TỰ TẠO (KHÔNG CẦN FILE NGOÀI)
+       ========================================================================== */
+    const state = {
+      ultraFont: false,
+      activeDoorId: null,
+      choices: { 1: {}, 2: {}, 3: {}, 4: {} },
+      results: {
+        1: { checked: false, score: 0, rightCount: 0 },
+        2: { checked: false, score: 0, rightCount: 0 },
+        3: { checked: false, score: 0, rightCount: 0 },
+        4: { checked: false, score: 0, rightCount: 0 }
+      }
+    };
+
+    let audioCtx = null;
+    function playBeep(type) {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "open") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === "success") {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.08);
+            g.gain.setValueAtTime(0.11, now + idx * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+            o.start(now + idx * 0.08);
+            o.stop(now + idx * 0.08 + 0.25);
+          });
+        } else if (type === "warn") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(240, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn âm thanh tự động
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(htmlMsg) {
+      const box = document.getElementById("toast-box");
+      box.innerHTML = htmlMsg;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("show");
+      }, 3600);
+    }
+
+    /* ==========================================================================
+       3. CHỈNH CỠ CHỮ TRÌNH CHIẾU & CẬP NHẬT THANH ĐIỂM SỐ
+       ========================================================================== */
+    function toggleFontSize() {
+      state.ultraFont = !state.ultraFont;
+      document.documentElement.classList.toggle("ultra-font", state.ultraFont);
+      const btn = document.getElementById("btn-font");
+      if (state.ultraFont) {
+        btn.classList.add("active");
+        btn.textContent = "🔍 Cỡ chữ: Cực đại";
+        showToast("🖥️ Đã bật <strong>Cỡ chữ Cực đại (+20%)</strong> chuẩn máy chiếu lớp học!");
+      } else {
+        btn.classList.remove("active");
+        btn.textContent = "🔍 Cỡ chữ: Lớn";
+        showToast("🔎 Đã chuyển về <strong>Cỡ chữ Lớn</strong> tiêu chuẩn.");
+      }
+      playBeep("click");
+    }
+
+    document.getElementById("inp-name").addEventListener("input", updateGreeting);
+    document.getElementById("inp-class").addEventListener("input", updateGreeting);
+
+    function updateGreeting() {
+      const name = document.getElementById("inp-name").value.trim();
+      const cls = document.getElementById("inp-class").value.trim().toUpperCase();
+      const el = document.getElementById("ui-greeting");
+      if (name || cls) {
+        el.textContent = `👋 Xin chào: ${name || "Học sinh"} ${cls ? "(" + cls + ")" : ""}`;
+      } else {
+        el.textContent = "Chúc các em chinh phục trọn vẹn 400 điểm!";
+      }
+    }
+
+    function updateScoreBoard() {
+      let totalScore = 0;
+      let openedCount = 0;
+
+      for (let i = 1; i <= 4; i++) {
+        const res = state.results[i];
+        totalScore += res.score;
+        if (res.checked) {
+          openedCount++;
+          const doorEl = document.getElementById(`door-${i}`);
+          const numEl = document.getElementById(`door-num-${i}`);
+          const statusEl = document.getElementById(`door-status-${i}`);
+
+          doorEl.classList.add("opened");
+          numEl.textContent = `Ô ${i} • ĐÃ MỞ KHÓA ✓`;
+          statusEl.innerHTML = `<div class="door-status-pill">Đạt ${res.score}/100 điểm (${res.rightCount}/4 ý đúng)</div>`;
+        }
+      }
+
+      const scale10 = ((totalScore / 400) * 10).toFixed(1);
+      document.getElementById("ui-opened").textContent = `${openedCount}/4`;
+      document.getElementById("ui-score").textContent = totalScore;
+      document.getElementById("ui-scale10").textContent = `${scale10}/10`;
+
+      const banner = document.getElementById("secret-banner");
+      if (openedCount === 4) {
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    /* ==========================================================================
+       4. MỞ Ô CỬA BÍ MẬT & TƯƠNG TÁC TRẢ LỜI ĐÚNG / SAI
+       ========================================================================== */
+    function openDoor(doorId) {
+      playBeep("open");
+      state.activeDoorId = doorId;
+
+      const name = document.getElementById("inp-name").value.trim();
+      const cls = document.getElementById("inp-class").value.trim();
+      if (!name || !cls) {
+        showToast("💡 Nhắc nhẹ: Em nhớ điền <strong>Họ tên &amp; Lớp</strong> ở thanh trên cùng để lưu vào Phiếu kết quả nhé!");
+      }
+
+      const door = DOORS[doorId];
+      const res = state.results[doorId];
+
+      const head = document.getElementById("modal-head");
+      head.className = `modal-head ${door.headClass}`;
+      document.getElementById("modal-tag").textContent = door.tag;
+      document.getElementById("modal-title").textContent = door.title;
+
+      renderDoorBody(doorId);
+
+      const btnSubmit = document.getElementById("btn-submit-door");
+      const btnBack = document.getElementById("btn-back-door");
+      const footMsg = document.getElementById("modal-foot-msg");
+
+      if (res.checked) {
+        btnSubmit.style.display = "none";
+        btnBack.style.display = "inline-flex";
+        footMsg.innerHTML = `✅ Ô cửa ${doorId} đã hoàn thành: Đạt <strong style="color:#15803d;">${res.score}/100 điểm</strong> (${res.rightCount}/4 ý đúng).`;
+      } else {
+        btnSubmit.style.display = "inline-flex";
+        btnBack.style.display = "none";
+        footMsg.innerHTML = `Chọn <strong>ĐÚNG</strong> hoặc <strong>SAI</strong> cho cả 4 nhận định a, b, c, d.`;
+      }
+
+      document.getElementById("door-modal").classList.add("open");
+    }
+
+    function renderDoorBody(doorId) {
+      const door = DOORS[doorId];
+      const res = state.results[doorId];
+      const userChoices = state.choices[doorId];
+
+      const statementsHtml = door.questions.map((q) => {
+        const chosen = userChoices[q.key];
+        const isRight = chosen === q.answer;
+
+        let boxClass = "statement-box";
+        if (res.checked) {
+          boxClass += isRight ? " is-correct" : " is-wrong";
+        }
+
+        let trueClass = "tf-btn";
+        let falseClass = "tf-btn";
+
+        if (!res.checked) {
+          if (chosen === true) trueClass += " selected";
+          if (chosen === false) falseClass += " selected";
+        } else {
+          if (chosen === true) {
+            trueClass += q.answer === true ? " ans-right" : " ans-wrong";
+          } else if (q.answer === true) {
+            trueClass += " ans-hint";
+          }
+
+          if (chosen === false) {
+            falseClass += q.answer === false ? " ans-right" : " ans-wrong";
+          } else if (q.answer === false) {
+            falseClass += " ans-hint";
+          }
+        }
+
+        const disabledAttr = res.checked ? "disabled" : "";
+
+        return `
+          <div class="${boxClass}">
+            <div class="statement-row">
+              <div class="statement-text">
+                <span class="key-badge">${q.key}</span>${q.text}
+              </div>
+              <div class="tf-buttons">
+                <button type="button" ${disabledAttr} class="${trueClass}" onclick="chooseTF(${doorId}, '${q.key}', true)">ĐÚNG</button>
+                <button type="button" ${disabledAttr} class="${falseClass}" onclick="chooseTF(${doorId}, '${q.key}', false)">SAI</button>
+              </div>
+            </div>
+            ${res.checked ? `
+              <div class="explanation-box">
+                <div class="exp-status" style="color: ${isRight ? "#15803d" : "#dc2626"};">
+                  ${isRight ? "✅ Chính xác! (+25 điểm)" : `❌ Chưa chính xác! Đáp án chuẩn là: ${q.answer ? "ĐÚNG" : "SAI"}`}
+                </div>
+                <div class="exp-detail">💡 <strong>Giải thích chi tiết:</strong> ${q.explain}</div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("modal-body").innerHTML = `
+        <section class="theory-card">
+          <div class="theory-heading">${door.theoryTitle}</div>
+          ${door.theoryHtml}
+        </section>
+
+        <section class="situation-card">
+          <div class="situation-heading">${door.situationTitle}</div>
+          <div class="situation-text">${door.situationHtml}</div>
+        </section>
+
+        <section>
+          <div class="quiz-section-title">🎯 Câu hỏi Đúng / Sai (Mỗi ý đúng +25 điểm):</div>
+          <div class="statement-list">${statementsHtml}</div>
+        </section>
+      `;
+    }
+
+    function chooseTF(doorId, key, val) {
+      if (state.results[doorId].checked) return;
+      playBeep("click");
+      state.choices[doorId][key] = val;
+      renderDoorBody(doorId);
+    }
+
+    function checkDoorAnswers() {
+      const doorId = state.activeDoorId;
+      const door = DOORS[doorId];
+      const userChoices = state.choices[doorId];
+
+      const missing = door.questions.filter((q) => typeof userChoices[q.key] !== "boolean");
+      if (missing.length > 0) {
+        playBeep("warn");
+        const labels = missing.map((m) => m.key.toUpperCase()).join(", ");
+        showToast(`⚠️ Em chưa chọn Đúng/Sai cho ý: <strong>${labels}</strong>!`);
+        return;
+      }
+
+      let rightCount = 0;
+      door.questions.forEach((q) => {
+        if (userChoices[q.key] === q.answer) rightCount++;
+      });
+
+      const score = rightCount * 25;
+      state.results[doorId] = {
+        checked: true,
+        score: score,
+        rightCount: rightCount
+      };
+
+      playBeep("success");
+      renderDoorBody(doorId);
+      updateScoreBoard();
+
+      document.getElementById("btn-submit-door").style.display = "none";
+      document.getElementById("btn-back-door").style.display = "inline-flex";
+      document.getElementById("modal-foot-msg").innerHTML =
+        `🎉 Kết quả Ô cửa ${doorId}: Đúng <strong>${rightCount}/4 ý</strong> → Nhận <strong style="color:#15803d;">+${score} điểm</strong>!`;
+    }
+
+    function closeModal(modalId) {
+      playBeep("click");
+      document.getElementById(modalId).classList.remove("open");
+    }
+
+    function handleBackdropClick(e, modalId) {
+      if (e.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    /* ==========================================================================
+       5. MÁY TÍNH NHÁP MINI (AN TOÀN TUYỆT ĐỐI)
+       ========================================================================== */
+    let calcBuf = "";
+    function toggleCalc() {
+      playBeep("click");
+      document.getElementById("calc-drawer").classList.toggle("open");
+    }
+
+    function calcKey(ch) {
+      playBeep("click");
+      calcBuf += ch;
+      document.getElementById("calc-screen").value = calcBuf;
+    }
+
+    function calcClear() {
+      playBeep("click");
+      calcBuf = "";
+      document.getElementById("calc-screen").value = "";
+    }
+
+    function calcEval() {
+      playBeep("click");
+      if (!calcBuf.trim()) return;
+      if (/^[0-9+\-*/.() ]+$/.test(calcBuf)) {
+        try {
+          const val = Function('"use strict"; return (' + calcBuf + ')')();
+          if (typeof val === "number" && isFinite(val)) {
+            calcBuf = String(Number.isInteger(val) ? val : parseFloat(val.toFixed(4)));
+            document.getElementById("calc-screen").value = calcBuf;
+            return;
+          }
+        } catch (e) {}
+      }
+      document.getElementById("calc-screen").value = "Lỗi phép tính";
+      calcBuf = "";
+    }
+
+    /* ==========================================================================
+       6. PHIẾU KẾT QUẢ & CHƠI LẠI TỪ ĐẦU
+       ========================================================================== */
+    function openCertModal() {
+      playBeep("open");
+      const name = document.getElementById("inp-name").value.trim() || "Học sinh THPT";
+      const cls = document.getElementById("inp-class").value.trim().toUpperCase() || "---";
+
+      let totalScore = 0;
+      let openedCount = 0;
+      const itemsHtml = [];
+
+      for (let i = 1; i <= 4; i++) {
+        const res = state.results[i];
+        const door = DOORS[i];
+        totalScore += res.score;
+        if (res.checked) openedCount++;
+
+        itemsHtml.push(`
+          <div class="cert-door-item ${res.checked ? "done" : ""}">
+            <div>
+              <div style="font-weight:900; color:#0f172a;">Ô cửa ${i}: ${door.title}</div>
+              <div style="font-size:0.88em; color:#475569;">
+                ${res.checked ? `Đã hoàn thành (${res.rightCount}/4 ý đúng)` : "Chưa mở ô cửa này"}
+              </div>
+            </div>
+            <div style="font-weight:900; font-size:1.15em; color:${res.checked ? "#15803d" : "#94a3b8"};">
+              ${res.score}/100
+            </div>
+          </div>
+        `);
+      }
+
+      const scale10 = ((totalScore / 400) * 10).toFixed(1);
+      let rank = "Đang khám phá các ô cửa bí mật...";
+      if (openedCount === 4) {
+        if (totalScore >= 350) rank = "XUẤT SẮC – Nhà hoạch định kinh doanh tài ba! 🌟";
+        else if (totalScore >= 275) rank = "GIỎI – Nắm vững kiến thức & tính doanh thu chuẩn xác! 👏";
+        else if (totalScore >= 200) rank = "KHÁ – Hiểu cơ bản quy trình lập kế hoạch kinh doanh! 👍";
+        else rank = "ĐẠT – Cần ôn thêm công thức tính điểm hòa vốn! 📘";
+      }
+
+      document.getElementById("cert-name").textContent = name;
+      document.getElementById("cert-class").textContent = `Lớp: ${cls}`;
+      document.getElementById("cert-score").textContent = totalScore;
+      document.getElementById("cert-scale10").textContent = `${scale10} điểm`;
+      document.getElementById("cert-rank").textContent = rank;
+      document.getElementById("cert-progress").textContent = `Tiến độ: Đã mở ${openedCount}/4 ô cửa`;
+      document.getElementById("cert-breakdown").innerHTML = itemsHtml.join("");
+
+      document.getElementById("cert-modal").classList.add("open");
+    }
+
+    function resetAllGame() {
+      state.choices = { 1: {}, 2: {}, 3: {}, 4: {} };
+      state.results = {
+        1: { checked: false, score: 0, rightCount: 0 },
+        2: { checked: false, score: 0, rightCount: 0 },
+        3: { checked: false, score: 0, rightCount: 0 },
+        4: { checked: false, score: 0, rightCount: 0 }
+      };
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`door-${i}`).classList.remove("opened");
+        document.getElementById(`door-num-${i}`).textContent = String(i);
+        document.getElementById(`door-status-${i}`).innerHTML = "";
+      }
+
+      updateScoreBoard();
+      closeModal("cert-modal");
+      closeModal("door-modal");
+      playBeep("open");
+      showToast("🔄 Đã làm mới trò chơi! Các em có thể bắt đầu lại từ đầu.");
+    }
+
+    /* Hỗ trợ phím Enter / Space khi chọn ô cửa bằng bàn phím */
+    document.querySelectorAll(".door-card").forEach((card, idx) => {
+      const order = [1, 3, 2, 4];
+      const id = order[idx];
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDoor(id);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
